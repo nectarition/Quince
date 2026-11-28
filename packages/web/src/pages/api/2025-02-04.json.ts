@@ -1,4 +1,4 @@
-import { getResponseJSON } from 'src/libs/response';
+import { getResponseJSON } from '../../libs/response';
 
 export const apiVersion = '2025-02-04';
 

@@ -1,14 +1,12 @@
 {
   "compilerOptions": {
     "target": "ESNext",
-    "module": "CommonJS",
-    "esModuleInterop": true,
+    "module": "ESNext",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "noUnusedLocals": false,
     "noFallthroughCasesInSwitch": true,
-    "skipLibCheck": false,
-    "moduleResolution": "node",
-    "baseUrl": "."
+    "skipLibCheck": true,
+    "moduleResolution": "bundler"
   }
 }

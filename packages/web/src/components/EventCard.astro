@@ -1,8 +1,8 @@
 ---
-import eventLib from '../libs/event';
-import dateLib from '../libs/date';
-import type { PearEventForAPI } from '@types';
-import EventTypeLabel from './EventTypeLabel.astro';
+import eventLib from "../libs/event";
+import dateLib from "../libs/date";
+import type { PearEventForAPI } from "../@types";
+import EventTypeLabel from "./EventTypeLabel.astro";
 
 export interface Props {
   today: Date;
@@ -12,25 +12,38 @@ export interface Props {
 
 const { event, today, isPickUp } = Astro.props;
 
-const span = Math.floor(dateLib.getSpan(event.date.getTime(), today.getTime()) / 86400000);
+const span = Math.floor(
+  dateLib.getSpan(event.date.getTime(), today.getTime()) / 86400000,
+);
 const eventType = eventLib.convertEventType(event.eventType);
-const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+const sortedLinks = event.links.sort(
+  (a, b) =>
+    (a.order ?? Number.MIN_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER),
+);
 ---
 
 <div class="cardWrap" id={event.externalId}>
   <article class="card" style={`--event-color: ${eventType.color};`}>
-    <div class={`card_dateArea_wrap ${(span >= 0 && span <= 14 && 'card_dateArea_wrap-near') ?? ''}`}>
+    <div
+      class={`card_dateArea_wrap ${(span >= 0 && span <= 14 && "card_dateArea_wrap-near") ?? ""}`}
+    >
       <div class="card_dateArea_container">
-        <div class="card_dateArea_year">{dateLib.format(event.date.getTime(), 'YYYY.')}</div>
-        <div class="card_dateArea_date">{dateLib.format(event.date.getTime(), 'M.D')}</div>
-        <div class="card_dateArea_day">{dateLib.format(event.date.getTime(), '(ddd)')}</div>
+        <div class="card_dateArea_year">
+          {dateLib.format(event.date.getTime(), "YYYY.")}
+        </div>
+        <div class="card_dateArea_date">
+          {dateLib.format(event.date.getTime(), "M.D")}
+        </div>
+        <div class="card_dateArea_day">
+          {dateLib.format(event.date.getTime(), "(ddd)")}
+        </div>
       </div>
       <div class="card_countArea">
         {
           span === 0 ? (
             <span class="badge badge-nearly">本日開催</span>
           ) : span > 0 ? (
-            <span class={`badge badge-${span <= 14 ? 'nearly' : 'upcoming'}`}>
+            <span class={`badge badge-${span <= 14 ? "nearly" : "upcoming"}`}>
               <span class="badge-label">あと </span>
               <span class="badge-number">{span}</span>
               <span class="badge-label"> 日</span>
@@ -48,7 +61,9 @@ const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEG
           <EventTypeLabel eventType={event.eventType} />
         </div>
         <div class="card_eventArea">
-          <div class="card_eventArea_genre">{eventLib.convertGenre(event.genreName)}</div>
+          <div class="card_eventArea_genre">
+            {eventLib.convertGenre(event.genreName)}
+          </div>
           <h3 class="card_eventArea_name">
             <a href={event.websiteURL} target="_blank">
               {event.eventName}
@@ -87,18 +102,40 @@ const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEG
             <div class="card_linkArea">
               <ul class="link-list">
                 {sortedLinks.map((l) => {
-                  const limitSpan = l.deadlineAt !== null ? Math.floor(dateLib.getSpan(l.deadlineAt.getTime(), today.getTime()) / 86400000) : null;
+                  const limitSpan =
+                    l.deadlineAt !== null
+                      ? Math.floor(
+                          dateLib.getSpan(
+                            l.deadlineAt.getTime(),
+                            today.getTime(),
+                          ) / 86400000,
+                        )
+                      : null;
                   return (
                     <li class="link-item">
                       <span class="link-item_content">
-                        <a href={l.url} target="_blank" class={!l.deadlineAt || (limitSpan ?? -1) >= 0 ? '' : 'link-expired'}>
-                          {!l.deadlineAt || (limitSpan ?? -1) >= 0 ? l.name : `${l.name} (締切済)`}
+                        <a
+                          href={l.url}
+                          target="_blank"
+                          class={
+                            !l.deadlineAt || (limitSpan ?? -1) >= 0
+                              ? ""
+                              : "link-expired"
+                          }
+                        >
+                          {!l.deadlineAt || (limitSpan ?? -1) >= 0
+                            ? l.name
+                            : `${l.name} (締切済)`}
                         </a>
                       </span>
                       {l.deadlineAt && limitSpan !== null && limitSpan >= 0 && (
                         <span class="deadline">
-                          <span class="deadline-date">{dateLib.format(l.deadlineAt.getTime(), 'YYYY/M/D')}</span>
-                          <span class="deadline-remaining">あと {limitSpan} 日</span>
+                          <span class="deadline-date">
+                            {dateLib.format(l.deadlineAt.getTime(), "YYYY/M/D")}
+                          </span>
+                          <span class="deadline-remaining">
+                            あと {limitSpan} 日
+                          </span>
                         </span>
                       )}
                     </li>
@@ -112,7 +149,11 @@ const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEG
           event.bannerURL && isPickUp && (
             <div class="card_bannerArea">
               <a href={event.websiteURL}>
-                <img src={event.bannerURL} alt={`${event.eventName} バナー`} class="card_bannerArea_image" />
+                <img
+                  src={event.bannerURL}
+                  alt={`${event.eventName} バナー`}
+                  class="card_bannerArea_image"
+                />
               </a>
             </div>
           )
@@ -122,11 +163,18 @@ const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEG
       <div class="card_body">
         <div class="card_placeArea">
           <div class="card_placeArea_place">
-            <span class="tag tag-location">{eventLib.getPrefecture(event.venue.address)}</span>
-            <span class="venue-name">{event.venue.name}{event.roomName && ` ${event.roomName}`}</span>
+            <span class="tag tag-location"
+              >{eventLib.getPrefecture(event.venue.address)}</span
+            >
+            <span class="venue-name"
+              >{event.venue.name}{event.roomName && ` ${event.roomName}`}</span
+            >
           </div>
           <div class="card_placeArea_placeDetail">
-            <a href={`https://www.google.co.jp/maps/search/${encodeURIComponent(event.venue.address)}`} target="_blank">
+            <a
+              href={`https://www.google.co.jp/maps/search/${encodeURIComponent(event.venue.address)}`}
+              target="_blank"
+            >
               〒{eventLib.convertPostalCode(event.venue.postalCode)}
               {event.venue.address}
             </a>
@@ -146,7 +194,12 @@ const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEG
       </div>
     </div>
     <div class="card_reportArea">
-      <a href={`https://admin.vo.nrsy.jp/change-request?eventId=${event.id}`} target="_blank" class="toolTip" data-tooltip="誤りを報告する">
+      <a
+        href={`https://admin.vo.nrsy.jp/change-request?eventId=${event.id}`}
+        target="_blank"
+        class="toolTip"
+        data-tooltip="誤りを報告する"
+      >
         <i class="ph-bold ph-flag"></i>
       </a>
     </div>
@@ -404,7 +457,7 @@ const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEG
         }
 
         &::before {
-          content: '└';
+          content: "└";
           color: #999;
           margin-right: 2px;
         }
@@ -416,7 +469,7 @@ const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEG
         white-space: nowrap;
 
         &::after {
-          content: ':';
+          content: ":";
           margin-left: 1px;
         }
       }

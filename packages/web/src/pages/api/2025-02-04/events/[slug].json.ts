@@ -1,7 +1,7 @@
 import { getResponseJSON } from '../../../../libs/response';
 import event from '../../../../libs/event';
 import type { APIRoute } from 'astro';
-import type { PearEventForAPI } from '@types';
+import type { PearEventForAPI } from '../../../../@types';
 
 export const GET: APIRoute = async ({ props }) => {
   const e = props.data as PearEventForAPI;

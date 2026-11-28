@@ -1,4 +1,4 @@
-import type { PearEventForAPI } from '@types';
+import type { PearEventForAPI } from '../@types'
 
 const getEventsAsync = async (): Promise<PearEventForAPI[]> => {
   const response = await fetch(`${import.meta.env.SERVER_URL}/api/events`, {

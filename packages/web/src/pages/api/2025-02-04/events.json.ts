@@ -1,4 +1,4 @@
-import event from 'src/libs/event';
+import event from '../../../libs/event';
 import { getResponseJSON } from '../../../libs/response';
 
 export const GET = async () => {
