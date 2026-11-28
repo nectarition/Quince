@@ -1,30 +1,29 @@
 ---
 import eventLib from '../libs/event';
 import dateLib from '../libs/date';
-import type { PearEventAppModel, PearEventLink } from '@types';
+import type { PearEventForAPI } from '@types';
 import EventTypeLabel from './EventTypeLabel.astro';
 
 export interface Props {
   today: Date;
-  event: PearEventAppModel;
-  links: PearEventLink[];
+  event: PearEventForAPI;
   isPickUp?: boolean;
 }
 
-const { event, today, links, isPickUp } = Astro.props;
+const { event, today, isPickUp } = Astro.props;
 
-const span = Math.floor(dateLib.getSpan(event.date, today.getTime()) / 86400000);
-const eventType = eventLib.convertEventType(event.type);
-const sortedLinks = links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+const span = Math.floor(dateLib.getSpan(event.date.getTime(), today.getTime()) / 86400000);
+const eventType = eventLib.convertEventType(event.eventType);
+const sortedLinks = event.links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
 ---
 
-<div class="cardWrap" id={event.id}>
+<div class="cardWrap" id={event.externalId}>
   <article class="card" style={`--event-color: ${eventType.color};`}>
     <div class={`card_dateArea_wrap ${(span >= 0 && span <= 14 && 'card_dateArea_wrap-near') ?? ''}`}>
       <div class="card_dateArea_container">
-        <div class="card_dateArea_year">{dateLib.format(event.date, 'YYYY.')}</div>
-        <div class="card_dateArea_date">{dateLib.format(event.date, 'M.D')}</div>
-        <div class="card_dateArea_day">{dateLib.format(event.date, '(ddd)')}</div>
+        <div class="card_dateArea_year">{dateLib.format(event.date.getTime(), 'YYYY.')}</div>
+        <div class="card_dateArea_date">{dateLib.format(event.date.getTime(), 'M.D')}</div>
+        <div class="card_dateArea_day">{dateLib.format(event.date.getTime(), '(ddd)')}</div>
       </div>
       <div class="card_countArea">
         {
@@ -46,13 +45,13 @@ const sortedLinks = links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - 
     <div class="card_content">
       <div class="card_header">
         <div class="card_labelArea">
-          <EventTypeLabel eventType={event.type} />
+          <EventTypeLabel eventType={event.eventType} />
         </div>
         <div class="card_eventArea">
-          <div class="card_eventArea_genre">{eventLib.convertGenre(event.genre)}</div>
+          <div class="card_eventArea_genre">{eventLib.convertGenre(event.genreName)}</div>
           <h3 class="card_eventArea_name">
             <a href={event.websiteURL} target="_blank">
-              {event.name}
+              {event.eventName}
             </a>
           </h3>
           {
@@ -60,14 +59,14 @@ const sortedLinks = links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - 
               <div class="card_eventArea_subEvents">
                 {event.subEvents.map((subEvent) => (
                   <div class="subEvent-item">
-                    <span class="subEvent-genre">{subEvent.genre}</span>
+                    <span class="subEvent-genre">{subEvent.genreName}</span>
                     <span class="subEvent-name">
                       {subEvent.url ? (
                         <a href={subEvent.url} target="_blank">
-                          {subEvent.name}
+                          {subEvent.eventName}
                         </a>
                       ) : (
-                        subEvent.name
+                        subEvent.eventName
                       )}
                     </span>
                   </div>
@@ -88,17 +87,17 @@ const sortedLinks = links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - 
             <div class="card_linkArea">
               <ul class="link-list">
                 {sortedLinks.map((l) => {
-                  const limitSpan = l.limit !== null ? Math.floor(dateLib.getSpan(l.limit, today.getTime()) / 86400000) : null;
+                  const limitSpan = l.deadlineAt !== null ? Math.floor(dateLib.getSpan(l.deadlineAt.getTime(), today.getTime()) / 86400000) : null;
                   return (
                     <li class="link-item">
                       <span class="link-item_content">
-                        <a href={l.url} target="_blank" class={!l.limit || (limitSpan ?? -1) >= 0 ? '' : 'link-expired'}>
-                          {!l.limit || (limitSpan ?? -1) >= 0 ? l.name : `${l.name} (締切済)`}
+                        <a href={l.url} target="_blank" class={!l.deadlineAt || (limitSpan ?? -1) >= 0 ? '' : 'link-expired'}>
+                          {!l.deadlineAt || (limitSpan ?? -1) >= 0 ? l.name : `${l.name} (締切済)`}
                         </a>
                       </span>
-                      {l.limit && limitSpan !== null && limitSpan >= 0 && (
+                      {l.deadlineAt && limitSpan !== null && limitSpan >= 0 && (
                         <span class="deadline">
-                          <span class="deadline-date">{dateLib.format(l.limit, 'YYYY/M/D')}</span>
+                          <span class="deadline-date">{dateLib.format(l.deadlineAt.getTime(), 'YYYY/M/D')}</span>
                           <span class="deadline-remaining">あと {limitSpan} 日</span>
                         </span>
                       )}
@@ -113,7 +112,7 @@ const sortedLinks = links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - 
           event.bannerURL && isPickUp && (
             <div class="card_bannerArea">
               <a href={event.websiteURL}>
-                <img src={event.bannerURL} alt={`${event.name} バナー`} class="card_bannerArea_image" />
+                <img src={event.bannerURL} alt={`${event.eventName} バナー`} class="card_bannerArea_image" />
               </a>
             </div>
           )
@@ -141,13 +140,13 @@ const sortedLinks = links.sort((a, b) => (a.order ?? Number.MIN_SAFE_INTEGER) - 
           </div>
           <div class="card_remarksArea_item">
             <span class="card_remarksArea_label">運営:</span>
-            {event.organizer.name}
+            {event.organizerName}
           </div>
         </div>
       </div>
     </div>
     <div class="card_reportArea">
-      <a href={`https://admin.vo.nrsy.jp/report?eventId=${event.id}`} target="_blank" class="toolTip" data-tooltip="誤りを報告する">
+      <a href={`https://admin.vo.nrsy.jp/change-request?eventId=${event.id}`} target="_blank" class="toolTip" data-tooltip="誤りを報告する">
         <i class="ph-bold ph-flag"></i>
       </a>
     </div>

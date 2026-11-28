@@ -6,9 +6,9 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Hero from '../components/Hero.astro';
 const fetchedEvents = await eventLibs.getEventsAsync();
 const events = fetchedEvents
-  .filter((e) => e.date > 0)
+  .filter((e) => e.date.getTime() > 0)
   .sort((a, b) => a.order - b.order)
-  .sort((a, b) => a.date - b.date);
+  .sort((a, b) => a.date.getTime() - b.date.getTime());
 ---
 
 <BaseLayout title="ボイベアーカイブ">
@@ -34,11 +34,11 @@ const events = fetchedEvents
           events.map((e, i) => (
             <tr>
               <td>{i + 1}</td>
-              <td>{dateLibs.format(e.date, 'YYYY.M.D (ddd)')}</td>
-              <td>{eventLibs.convertEventTypeShorten(e.type).name}</td>
-              <td>{eventLibs.convertGenre(e.genre)}</td>
+              <td>{dateLibs.format(e.date.getTime(), 'YYYY.M.D (ddd)')}</td>
+              <td>{eventLibs.convertEventTypeShorten(e.eventType).name}</td>
+              <td>{eventLibs.convertGenre(e.genreName)}</td>
               <td>
-                <a href={e.websiteURL}>{e.name}</a>
+                <a href={e.websiteURL}>{e.eventName}</a>
               </td>
               <td>{e.venue.name}</td>
             </tr>

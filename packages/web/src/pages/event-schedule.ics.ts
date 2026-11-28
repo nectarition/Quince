@@ -9,11 +9,11 @@ export const GET = async () => {
     const date = new Date(e.date);
     const pref = eventLib.getPrefecture(e.venue.address);
     const description = [
-      ...(e.subEvents.length > 0 ? ['開催イベント', ...e.subEvents.map((se) => `・${se.name}`)] : []),
+      ...(e.subEvents.length > 0 ? ['開催イベント', ...e.subEvents.map((se) => `・${se.eventName}`)] : []),
       `Webサイト: ${e.websiteURL}`,
-      `ジャンル: ${eventLib.convertGenre(e.genre)}`,
-      `イベント種類: ${eventLib.convertEventType(e.type).name}`,
-      `運営: ${e.organizer.name}`,
+      `ジャンル: ${eventLib.convertGenre(e.genreName)}`,
+      `イベント種類: ${eventLib.convertEventType(e.eventType).name}`,
+      `運営: ${e.organizerName}`,
       ...(e.remarks ? [`備考: ${e.remarks}`] : []),
       '-----',
       '',
@@ -21,7 +21,7 @@ export const GET = async () => {
     ].join('\n');
 
     return {
-      summary: `${pref}: ${e.name}`,
+      summary: `${pref}: ${e.eventName}`,
       description,
       location: `${e.venue.name}${e.roomName && ` ${e.roomName}`}`,
       url: e.websiteURL,

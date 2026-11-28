@@ -1,5 +1,11 @@
+---
+import date from "../../libs/date";
+---
+
 <div class="footer">
-  <p>このWebサイトはファン個人が運営しております。イベント運営様や関連企業様とは一切関係ございません。</p>
+  <p>
+    このWebサイトはファン個人が運営しております。イベント運営様や関連企業様とは一切関係ございません。
+  </p>
   <p>
     <a href="/privacy-policy">プライバシーポリシー</a>
   </p>
@@ -7,7 +13,9 @@
     <div>
       <div>&copy; 2024 ねくたりしょん</div>
       <div class="version">
-        {APP_VERSION}.{import.meta.env.BUILD_NUMBER}
+        {APP_VERSION}.{import.meta.env.BUILD_NUMBER}-{
+          date.format(new Date().getTime(), "YYMMDDHHmmss")
+        }
       </div>
     </div>
     <p class="logoArea">

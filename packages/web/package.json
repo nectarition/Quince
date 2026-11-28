@@ -1,0 +1,28 @@
+{
+  "name": "web",
+  "type": "module",
+  "version": "2026.11.1",
+  "scripts": {
+    "dev": "NODE_OPTIONS=--use-system-ca astro dev",
+    "start": "NODE_OPTIONS=--use-system-ca astro dev",
+    "build": "NODE_OPTIONS=--use-system-ca astro check && NODE_OPTIONS=--use-system-ca astro build",
+    "preview": "NODE_OPTIONS=--use-system-ca astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.6",
+    "@phosphor-icons/web": "^2.1.2",
+    "@types/node": "^20.11.24",
+    "@types/tsv": "^0.2.4",
+    "astro": "5.16.6",
+    "dayjs": "^1.11.10",
+    "firebase-admin": "12.0.0",
+    "ical-generator": "^7.1.0",
+    "sass": "^1.71.1",
+    "typescript": "^5.3.3"
+  },
+  "devDependencies": {
+    "prettier": "^3.2.5",
+    "prettier-plugin-astro": "^0.13.0"
+  }
+}

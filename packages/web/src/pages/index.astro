@@ -8,30 +8,28 @@ import Alert from '../components/Alert.astro';
 import Hero from '../components/Hero.astro';
 import CalendarCard from '../components/CalendarCard.astro';
 import ButtonGroup from '../components/ButtonGroup.astro';
-import ReleaseNotes from '../components/ReleaseNotes.astro';
 
 const now = new Date();
 now.setUTCHours(now.getUTCHours() + 9);
 const today = new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
 const fetchedEvents = await eventLibs.getEventsAsync();
-const fetchedLinks = await eventLibs.getLinksAsync();
 
 const heldEvents = fetchedEvents
   .filter((e) => {
-    const span = dateLibs.getSpan(e.date, today.getTime()) / 86400000;
+    const span = dateLibs.getSpan(e.date.getTime(), today.getTime()) / 86400000;
     return span < 0 && span >= -30;
   })
   .sort((a, b) => a.order - b.order)
-  .sort((a, b) => b.date - a.date);
+  .sort((a, b) => b.date.getTime() - a.date.getTime());
 
-const futureEvents = fetchedEvents.filter((e) => e.date > today.getTime());
+const futureEvents = fetchedEvents.filter((e) => e.date.getTime() > today.getTime());
 
 const pickupEvents = futureEvents
-  .filter((e) => e.date > today.getTime())
+  .filter((e) => e.date.getTime() > today.getTime())
   .filter((e) => e.isPickUp)
   .sort((a, b) => a.order - b.order)
-  .sort((a, b) => a.date - b.date);
+  .sort((a, b) => a.date.getTime() - b.date.getTime());
 ---
 
 <BaseLayout>
@@ -39,10 +37,10 @@ const pickupEvents = futureEvents
   <div class="columns_rack">
     <div class="main">
       <h2 id="future-events">開催前のイベント</h2>
-      <EventList events={futureEvents} today={today} links={fetchedLinks} />
+      <EventList events={futureEvents} today={today} />
 
       <h2>最近終了したイベント</h2>
-      {heldEvents.length > 0 ? <EventList events={heldEvents} today={today} links={fetchedLinks} /> : <p>最近終了したイベントはありません</p>}
+      {heldEvents.length > 0 ? <EventList events={heldEvents} today={today} /> : <p>最近終了したイベントはありません</p>}
       <ButtonGroup align="center">
         <a href="/archives/" class="btn">ボイベまとめ登録イベント一覧</a>
       </ButtonGroup>
@@ -54,7 +52,7 @@ const pickupEvents = futureEvents
       {
         pickupEvents.length > 0 ? (
           <>
-            <EventList isPickup={true} events={pickupEvents} today={today} links={fetchedLinks} />
+            <EventList isPickup={true} events={pickupEvents} today={today} />
           </>
         ) : (
           <p>

@@ -1,28 +1,23 @@
 {
   "name": "quince",
-  "type": "module",
-  "version": "2026.11.0",
+  "version": "2026.11.1",
+  "private": true,
+  "workspaces": [
+    "./packages/*"
+  ],
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro check && astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "lint": "eslint ."
   },
-  "dependencies": {
-    "@astrojs/check": "0.9.6",
-    "@phosphor-icons/web": "^2.1.2",
-    "@types/node": "^20.11.24",
-    "@types/tsv": "^0.2.4",
-    "astro": "5.16.6",
-    "dayjs": "^1.11.10",
-    "firebase-admin": "12.0.0",
-    "ical-generator": "^7.1.0",
-    "sass": "^1.71.1",
-    "typescript": "^5.3.3"
-  },
+  "packageManager": "yarn@1.22.1",
+  "license": "AGPL-3.0",
+  "type": "module",
   "devDependencies": {
-    "prettier": "^3.2.5",
-    "prettier-plugin-astro": "^0.13.0"
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin-jsx": "^4.4.1",
+    "@typescript-eslint/eslint-plugin": "^8.72.1",
+    "@typescript-eslint/parser": "^8.72.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-import": "^2.32.0",
+    "typescript-eslint": "^8.72.1"
   }
 }

@@ -4,30 +4,29 @@ import dateLib from '../libs/date';
 
 export const GET = async () => {
   const fetchedEvents = await eventLib.getEventsAsync();
-  const fetchedLinks = await eventLib.getLinksAsync();
 
-  const events = Object.entries(fetchedLinks)
-    .map(([eventId, links]) => {
-      const event = fetchedEvents.find((e) => e.id === eventId);
+  const events = fetchedEvents.map((e) => ({ externalId: e.externalId, links: e.links }))
+    .map(({ externalId, links }) => {
+      const event = fetchedEvents.find((e) => e.externalId === externalId);
       if (!event) {
         throw new Error('event not found');
       }
 
-      const eventDate = dateLib.format(event.date, 'YYYY/M/D');
+      const eventDate = dateLib.format(event.date.getTime(), 'YYYY/M/D');
       const baseDescriptions = ['-----', '', `https://vo.nrsy.jp`];
 
       return links
-        .filter((link) => link.limit)
-        .sort((a, b) => (a.limit ?? Number.MIN_SAFE_INTEGER) - (b.limit ?? Number.MAX_SAFE_INTEGER))
+        .filter((link) => link.deadlineAt)
+        .sort((a, b) => (a.deadlineAt?.getTime() ?? Number.MIN_SAFE_INTEGER) - (b.deadlineAt?.getTime() ?? Number.MAX_SAFE_INTEGER))
         .reduce((p, c) => {
-          if (!c.limit) return p;
-          const limitDate = new Date(c.limit);
-          const descriptions = [`${event.name} (${eventDate} 開催)`, `リンク: ${c.url}`, ...baseDescriptions];
+          if (!c.deadlineAt) return p;
+          const limitDate = new Date(c.deadlineAt);
+          const descriptions = [`${event.eventName} (${eventDate} 開催)`, `リンク: ${c.url}`, ...baseDescriptions];
 
           return [
             ...p,
             {
-              summary: `〆 ${event.name} ${c.name}`,
+              summary: `〆 ${event.eventName} ${c.name}`,
               description: descriptions.join('\n'),
               url: c.url,
               start: new Date(limitDate.getUTCFullYear(), limitDate.getUTCMonth(), limitDate.getUTCDate()),

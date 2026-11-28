@@ -6,10 +6,10 @@ export const GET = async () => {
   const filteredEvents = events.filter((e) => e.date);
   return getResponseJSON(
     filteredEvents.map((e) => ({
-      id: e.id,
-      name: e.name,
-      date: e.date,
-      type: e.type,
+      id: e.externalId,
+      name: e.eventName,
+      date: e.date.getTime(),
+      type: e.eventType,
       websiteURL: e.websiteURL,
       venueName: e.venue.name,
       roomName: e.roomName,

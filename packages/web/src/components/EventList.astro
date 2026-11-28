@@ -1,5 +1,5 @@
 ---
-import type { PearEventAppModel, PearEventLink } from '@types';
+import type { PearEventForAPI } from '@types';
 import EventCard from './EventCard.astro';
 import eventLib from '../libs/event';
 import dateLib from '../libs/date';
@@ -7,15 +7,14 @@ import dateLib from '../libs/date';
 export interface Props {
   today: Date;
   isPickup?: boolean;
-  events: PearEventAppModel[];
-  links: Record<string, PearEventLink[]>;
+  events: PearEventForAPI[];
 }
 
 const props = Astro.props;
 
 const groupedEvents = props.events.reduce(
   (acc, event) => {
-    const monthKey = dateLib.format(event.date, 'YYYY-MM');
+    const monthKey = dateLib.format(event.date.getTime(), 'YYYY-MM');
     if (!acc[monthKey]) {
       acc[monthKey] = [];
     }
@@ -41,16 +40,16 @@ const monthKeys = Object.keys(groupedEvents).sort();
           <details class={`accordion${props.isPickup ? ' pickup' : ''}`} open={props.isPickup}>
             <summary class="summary">
               <div class="meta">
-                <span class="date">{dateLib.format(event.date, 'YYYY/MM/DD(ddd)')}</span>
+                <span class="date">{dateLib.format(event.date.getTime(), 'YYYY/MM/DD(ddd)')}</span>
                 <span class="prefecture">{eventLib.getPrefecture(event.venue.address, true)}</span>
               </div>
               <div class="details">
-                <span class="genre">{eventLib.convertGenre(event.genre)}</span>
-                <span class="name">{event.name}</span>
+                <span class="genre">{eventLib.convertGenre(event.genreName)}</span>
+                <span class="name">{event.eventName}</span>
               </div>
             </summary>
             <div class="content">
-              <EventCard today={props.today} event={event} links={props.links[event.id] ?? []} isPickUp={props.isPickup} />
+              <EventCard today={props.today} event={event} isPickUp={props.isPickup} />
             </div>
           </details>
         ))}
