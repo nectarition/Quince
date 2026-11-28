@@ -1,17 +1,21 @@
 ---
-import siteConfig from '../config';
-import eventLibs from '../libs/event';
-import dateLibs from '../libs/date';
-import BaseLayout from '../layouts/BaseLayout/BaseLayout.astro';
-import EventList from '../components/EventList.astro';
-import Alert from '../components/Alert.astro';
-import Hero from '../components/Hero.astro';
-import CalendarCard from '../components/CalendarCard.astro';
-import ButtonGroup from '../components/ButtonGroup.astro';
+import siteConfig from "../config";
+import eventLibs from "../libs/event";
+import dateLibs from "../libs/date";
+import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
+import EventList from "../components/EventList.astro";
+import Alert from "../components/Alert.astro";
+import Hero from "../components/Hero.astro";
+import CalendarCard from "../components/CalendarCard.astro";
+import ButtonGroup from "../components/ButtonGroup.astro";
 
 const now = new Date();
 now.setUTCHours(now.getUTCHours() + 9);
-const today = new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+const today = new Date(
+  now.getUTCFullYear(),
+  now.getUTCMonth(),
+  now.getUTCDate(),
+);
 
 const fetchedEvents = await eventLibs.getEventsAsync();
 
@@ -23,7 +27,10 @@ const heldEvents = fetchedEvents
   .sort((a, b) => a.order - b.order)
   .sort((a, b) => b.date.getTime() - a.date.getTime());
 
-const futureEvents = fetchedEvents.filter((e) => e.date.getTime() > today.getTime());
+const futureEvents = fetchedEvents
+  .filter((e) => e.date.getTime() > today.getTime())
+  .sort((a, b) => a.order - b.order)
+  .sort((a, b) => a.date.getTime() - b.date.getTime());
 
 const pickupEvents = futureEvents
   .filter((e) => e.date.getTime() > today.getTime())
@@ -40,7 +47,13 @@ const pickupEvents = futureEvents
       <EventList events={futureEvents} today={today} />
 
       <h2>最近終了したイベント</h2>
-      {heldEvents.length > 0 ? <EventList events={heldEvents} today={today} /> : <p>最近終了したイベントはありません</p>}
+      {
+        heldEvents.length > 0 ? (
+          <EventList events={heldEvents} today={today} />
+        ) : (
+          <p>最近終了したイベントはありません</p>
+        )
+      }
       <ButtonGroup align="center">
         <a href="/archives/" class="btn">ボイベまとめ登録イベント一覧</a>
       </ButtonGroup>
@@ -69,11 +82,25 @@ const pickupEvents = futureEvents
     <h2>あなたのカレンダーにも追加できます！</h2>
     <div class="calendar_rack">
       <div class="calendar_rack_introduction">
-        <Alert type="info" title="Google カレンダーへの追加方法 (PC)"> 右のカレンダーの「Google カレンダーに追加」から追加できます </Alert>
-        <Alert type="info" title="スマホでの追加方法 (iOS/Android)"> 下のボタンをタップすると許可を求めるダイアログが表示され「許可」を押すと追加できます。 </Alert>
+        <Alert type="info" title="Google カレンダーへの追加方法 (PC)">
+          右のカレンダーの「Google カレンダーに追加」から追加できます
+        </Alert>
+        <Alert type="info" title="スマホでの追加方法 (iOS/Android)">
+          下のボタンをタップすると許可を求めるダイアログが表示され「許可」を押すと追加できます。
+        </Alert>
         <div class="calendar-grid">
-          <CalendarCard title="イベントカレンダー" url={`${siteConfig.siteURL}/event-schedule.ics`} webcalUrl="webcal://vo.nrsy.jp/event-schedule.ics" buttonText="端末に追加 (イベント)" />
-          <CalendarCard title="締め切りカレンダー" url={`${siteConfig.siteURL}/limits.ics`} webcalUrl="webcal://vo.nrsy.jp/limits.ics" buttonText="端末に追加 (締め切り)" />
+          <CalendarCard
+            title="イベントカレンダー"
+            url={`${siteConfig.siteURL}/event-schedule.ics`}
+            webcalUrl="webcal://vo.nrsy.jp/event-schedule.ics"
+            buttonText="端末に追加 (イベント)"
+          />
+          <CalendarCard
+            title="締め切りカレンダー"
+            url={`${siteConfig.siteURL}/limits.ics`}
+            webcalUrl="webcal://vo.nrsy.jp/limits.ics"
+            buttonText="端末に追加 (締め切り)"
+          />
         </div>
       </div>
       <div class="calendar_rack_calendar">
@@ -86,23 +113,45 @@ const pickupEvents = futureEvents
       </div>
     </div>
     <h2>イベント追加通知を受け取れます！</h2>
-    <p>ボイベまとめでは、サイトに新しいイベントが追加された際に通知を受け取れる機能を提供しています。</p>
+    <p>
+      ボイベまとめでは、サイトに新しいイベントが追加された際に通知を受け取れる機能を提供しています。
+    </p>
     <ul>
-      <li>Discord: <a href="https://discord.gg/ggFnwgsUd3" target="_blank">参加はこちら</a></li>
-      <li>ぼすきー: <a href="https://voskey.icalo.net/@vo" target="_blank">@vo@voskey.icalo.net</a></li>
+      <li>
+        Discord: <a href="https://discord.gg/ggFnwgsUd3" target="_blank"
+          >参加はこちら</a
+        >
+      </li>
+      <li>
+        ぼすきー: <a href="https://voskey.icalo.net/@vo" target="_blank"
+          >@vo@voskey.icalo.net</a
+        >
+      </li>
     </ul>
     <ButtonGroup align="center">
       <a href="/about/" class="btn btn-primary">このサイトについて</a>
     </ButtonGroup>
   </div>
   <p class="banner-link">
-    <a href="https://vo.nrsy.jp"><img src="/banner.png" alt="音声合成系イベント開催情報まとめサイト" style="width: 200px; height: 40px" /></a>
-    <a href="https://seidouren.jp"><img src="https://seidouren.jp/banner.png" alt="声同連: 音声合成系同人誌即売会連絡会" style="width: 200px; height: 40px" /></a>
+    <a href="https://vo.nrsy.jp"
+      ><img
+        src="/banner.png"
+        alt="音声合成系イベント開催情報まとめサイト"
+        style="width: 200px; height: 40px"
+      /></a
+    >
+    <a href="https://seidouren.jp"
+      ><img
+        src="https://seidouren.jp/banner.png"
+        alt="声同連: 音声合成系同人誌即売会連絡会"
+        style="width: 200px; height: 40px"
+      /></a
+    >
   </p>
 </BaseLayout>
 
 <script>
-  import { initPrefectureTooltip } from '../scripts/prefectureTooltip';
+  import { initPrefectureTooltip } from "../scripts/prefectureTooltip";
   initPrefectureTooltip();
 </script>
 
