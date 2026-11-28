@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout/BaseLayout.astro';
+import eventLibs from '../libs/event';
+import dateLibs from '../libs/date';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Hero from '../components/Hero.astro';
+const fetchedEvents = await eventLibs.getEventsAsync();
+const events = fetchedEvents
+  .filter((e) => e.date.getTime() > 0)
+  .sort((a, b) => a.order - b.order)
+  .sort((a, b) => a.date.getTime() - b.date.getTime());
+---
+
+<BaseLayout title="ボイベアーカイブ">
+  <Hero />
+  <div class="container">
+    <Breadcrumbs items={[{ name: 'ホーム', path: '/' }]} />
+    <h1>ボイベアーカイブ</h1>
+    <p>サイトに登録されている全てのイベントを表示しています。</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>日付</th>
+          <th>種類</th>
+          <th>ジャンル</th>
+          <th>イベント</th>
+          <th>会場</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          events.map((e, i) => (
+            <tr>
+              <td>{i + 1}</td>
+              <td>{dateLibs.format(e.date.getTime(), 'YYYY.M.D (ddd)')}</td>
+              <td>{eventLibs.convertEventTypeShorten(e.eventType).name}</td>
+              <td>{eventLibs.convertGenre(e.genreName)}</td>
+              <td>
+                <a href={e.websiteURL}>{e.eventName}</a>
+              </td>
+              <td>{e.venue.name}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>
