@@ -131,7 +131,10 @@ const sortedLinks = event.links.sort(
                       {l.deadlineAt && limitSpan !== null && limitSpan >= 0 && (
                         <span class="deadline">
                           <span class="deadline-date">
-                            {dateLib.format(l.deadlineAt.getTime(), "YYYY/M/D")}
+                            {dateLib.format(
+                              l.deadlineAt.getTime(),
+                              "YYYY/M/D (ddd)",
+                            )}
                           </span>
                           <span class="deadline-remaining">
                             あと {limitSpan} 日
